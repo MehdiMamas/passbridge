@@ -104,7 +104,7 @@ jobs:
           cd helpers
           zip -r ../passbridge-macos-helper.zip passbridge-macos-helper
           zip -r ../passbridge-windows-helper.zip passbridge-windows-helper
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           draft: true
           files: |
