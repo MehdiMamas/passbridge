@@ -14,6 +14,8 @@
   <a href="https://github.com/MehdiMamas/passbridge/releases/latest"><img src="https://img.shields.io/github/v/release/MehdiMamas/passbridge" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/MehdiMamas/passbridge" alt="License: GPL-3.0"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/MehdiMamas/passbridge"><img src="https://api.scorecard.dev/projects/github.com/MehdiMamas/passbridge/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://codecov.io/gh/MehdiMamas/passbridge"><img src="https://codecov.io/gh/MehdiMamas/passbridge/graph/badge.svg" alt="codecov"></a>
+  <a href="https://www.bestpractices.dev/projects/17258"><img src="https://www.bestpractices.dev/projects/17258/badge" alt="OpenSSF Best Practices"></a>
 </p>
 
 <p align="center">🇨🇳 <a href="README.zh-CN.md">简体中文</a></p>

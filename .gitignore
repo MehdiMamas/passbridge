@@ -19,3 +19,7 @@ test-harness/automation/.builds/
 .worktrees/
 
 .idea/
+
+# coverage
+coverage/
+lcov.info
