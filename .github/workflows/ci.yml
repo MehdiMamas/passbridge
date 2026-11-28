@@ -18,6 +18,9 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -29,7 +32,13 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm build
       # unit, pin-session and windows-host; the Python policy host checks need Windows and skip here
-      - run: pnpm test
+      # c8 collects V8 coverage from every node child process the suites spawn; the Python suites are not measured
+      - run: pnpm exec c8 --reporter=lcov --include 'src/**' node scripts/test.ts
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          fail_ci_if_error: false
+          files: coverage/lcov.info
 
   # the Python relay round trip needs the real OS transport: unix socket on macOS, named pipe on Windows
   agent-relay:
