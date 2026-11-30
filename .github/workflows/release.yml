@@ -88,7 +88,7 @@ jobs:
           PASSBRIDGE_RELEASE: "1"
       - run: cd dist && zip -r ../passbridge.zip .
       # the helper install and uninstall scripts, each next to the policy, agent and updater helpers it copies
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
           name: code-reader
