@@ -31,6 +31,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm build
+      # the Claude Code plugin in plugins/passbridge-signin (its .ts hook test only runs inside Claude Code)
+      - run: node --test plugins/passbridge-signin/bin/core.test.mjs
       # unit, pin-session and windows-host; the Python policy host checks need Windows and skip here
       # c8 collects V8 coverage from every node child process the suites spawn; the Python suites are not measured
       - run: pnpm exec c8 --reporter=lcov --include 'src/**' node scripts/test.ts
