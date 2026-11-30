@@ -4,6 +4,14 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    ignore:
+      # @types/node majors follow the Node that CI runs (22), not the newest Node
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    groups:
+      # playwright pins its own playwright-core; bumping one alone installs two copies and breaks typecheck
+      playwright:
+        patterns: ["playwright", "playwright-core"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
