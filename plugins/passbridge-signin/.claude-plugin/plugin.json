@@ -2,6 +2,6 @@
   "name": "passbridge-signin",
   "description": "passbridge_status, passbridge_logins and passbridge_sign_in let Claude sign in on allowlisted sites (GitHub, Google, Vercel, Apple) through the local PassBridge agent. No password, code or token ever reaches Claude; it asks you only when Face ID, a passkey or re-pairing is needed.",
   "author": {
-    "name": "Mehdi Mamas"
+    "name": "MehdiMamas"
   }
 }
