@@ -35,8 +35,8 @@
     "c8": "^12.0.0",
     "esbuild": "^0.28.2",
     "lefthook": "^2.2.3",
-    "playwright": "^1.65.1",
-    "playwright-core": "^1.65.1"
+    "playwright": "^1.65.2",
+    "playwright-core": "^1.65.2"
   },
   "packageManager": "pnpm@10.34.9"
 }
