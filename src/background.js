@@ -1836,6 +1836,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           return sendResponse(uiPinReply(await submitPin(msg.pin)));
         }
 
+        case "autoUnlock": {
+          // popup-only: read the pairing code and pair without the person typing it (reader opt-in gates it)
+          if (fromContent) return sendResponse({ ok: false, error: "forbidden" });
+          const r = await agent.autoUnlock();
+          return sendResponse({ ok: !!r?.ok, state: client.state, error: r?.error });
+        }
+
         case "getLogins": {
           const tab = await activeTab();
           if (!tab?.url) return sendResponse({ ok: false, error: t("errOpenSiteFirst") });
