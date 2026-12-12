@@ -106,6 +106,14 @@ function PopupApp() {
       next = ch?.state || next;
     }
     await applyState(next, res.caps);
+    // on Windows, try to pair with the code reader so the person never types the code; the PIN box
+    // stays up meanwhile and takes over if the reader is off or cannot read it
+    if (next === "needs_pin" && res.os === "win") void tryAutoPair();
+  }
+
+  async function tryAutoPair() {
+    const res = await send({ type: "autoUnlock" });
+    if (res?.ok) await applyState(res.state || "unlocked");
   }
 
   // a site asked for a passkey the vault does not hold: the proxy left its rp id here

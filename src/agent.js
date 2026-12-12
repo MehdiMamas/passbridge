@@ -592,7 +592,7 @@ const setRelay = (state) => {
 
 /**
  * @param {AgentDeps} deps
- * @returns {{ userCode: (sender: chrome.runtime.MessageSender) => Promise<void> }}
+ * @returns {{ userCode: (sender: chrome.runtime.MessageSender) => Promise<void>, autoUnlock: () => Promise<any> }}
  */
 export function initAgent(deps) {
   // the log used to live in local storage; it is session-only now, so drop any old copy
@@ -665,6 +665,21 @@ export function initAgent(deps) {
       await handleUserCode(sender, { ...deps, readCode }, limiter);
     } catch {}
     saveLimiter();
+  }
+
+  // the popup's Unlock: run the same reader-driven pairing the agent op does, gated on the code-reader
+  // opt-in inside unlock(). returns only ok/error; the code stays in this worker, same as the agent path.
+  async function autoUnlock() {
+    await loadLimiter();
+    /** @type {any} */
+    let out;
+    try {
+      out = await unlock({ ...deps, readCode }, limiter, Date.now(), (reply) => reply);
+    } catch {
+      out = fail("reader_failed");
+    }
+    saveLimiter();
+    return out;
   }
 
   /**
@@ -764,5 +779,5 @@ export function initAgent(deps) {
     }
   });
   sync();
-  return { userCode };
+  return { userCode, autoUnlock };
 }
