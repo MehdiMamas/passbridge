@@ -1840,7 +1840,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           // popup-only: read the pairing code and pair without the person typing it (reader opt-in gates it)
           if (fromContent) return sendResponse({ ok: false, error: "forbidden" });
           const r = await agent.autoUnlock();
-          return sendResponse({ ok: !!r?.ok, state: client.state, error: r?.error });
+          return sendResponse({ ok: !!r?.ok, state: client.state, error: r?.error, reason: r?.reason });
         }
 
         case "getLogins": {

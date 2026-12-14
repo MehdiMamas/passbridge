@@ -113,7 +113,19 @@ function PopupApp() {
 
   async function tryAutoPair() {
     const res = await send({ type: "autoUnlock" });
-    if (res?.ok) await applyState(res.state || "unlocked");
+    if (res?.ok) {
+      await applyState(res.state || "unlocked");
+      return;
+    }
+    // the reader being off is the normal manual path (PIN box stays); any other failure was silent before
+    const reason = res?.reason || res?.error;
+    if (!reason || reason === "code_reader_off") return;
+    const key =
+      reason === "rate_limited" ? "autoPairRateLimited"
+      : reason === "no_prompt" ? "autoPairNoPrompt"
+      : reason === "reader_missing" ? "autoPairReaderMissing"
+      : "autoPairFailed";
+    showNote(t(key), "danger");
   }
 
   // a site asked for a passkey the vault does not hold: the proxy left its rp id here
