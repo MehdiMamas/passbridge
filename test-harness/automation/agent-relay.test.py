@@ -514,11 +514,34 @@ pn = PinRelay(with_reader=False)
 r = pn.pin("n1")
 if WINDOWS:
     ok("unlock: Windows: script missing -> reader_missing", err(r) == "reader_missing", r)
-    skip("unlock: not Windows and no test reader -> mac_only")
-else:
-    ok("unlock: not Windows and no test reader -> mac_only", err(r) == "mac_only", r)
+    skip("unlock: Mac: reader app missing -> reader_missing")
+    skip("unlock: not Windows or Mac and no test reader -> mac_only")
+elif DARWIN:
+    ok("unlock: Mac: reader app missing -> reader_missing", err(r) == "reader_missing", r)
     skip("unlock: Windows: script missing -> reader_missing")
+    skip("unlock: not Windows or Mac and no test reader -> mac_only")
+else:
+    ok("unlock: not Windows or Mac and no test reader -> mac_only", err(r) == "mac_only", r)
+    skip("unlock: Windows: script missing -> reader_missing")
+    skip("unlock: Mac: reader app missing -> reader_missing")
 pn.stop()
+
+# Mac: with no pin script, kind pin goes to the code reader app over the socket, in its --pin mode
+if WINDOWS:
+    skip("unlock: Mac: kind pin uses the code reader with --pin -> the code reaches the extension")
+    skip("unlock: Mac: a plain read_code does not pass --pin")
+else:
+    pk = CodeRelay()
+    pk.scenario("ok")
+    pk.send({"cmd": "read_code", "rid": "k1", "kind": "pin"})
+    r = pk.code("k1", 10)
+    argv = json.loads(open(pk.path("fake-reader-argv")).read())
+    ok("unlock: Mac: kind pin uses the code reader with --pin -> the code reaches the extension", r and r.get("ok") is True and r.get("code") == CODE and "--pin" in argv, (r, argv))
+    pk.scenario("ok")
+    r = pk.read("k2", "ok")
+    argv = json.loads(open(pk.path("fake-reader-argv")).read())
+    ok("unlock: Mac: a plain read_code does not pass --pin", r and r.get("ok") is True and "--pin" not in argv, (r, argv))
+    pk.stop()
 
 failed = results.count(False)
 print(f"\n==== {len(results) - failed}/{len(results)} PASS ====")
