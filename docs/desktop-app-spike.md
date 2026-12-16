@@ -99,7 +99,7 @@ Cost per feature, on the protocol as PassBridge uses it (sizes are estimates, no
 |---|---|---|
 | Search by site | per-site `GHOST_SEARCH` (`protocol.ts:454`), each password read still needs approval in Apple's Passwords (Touch ID) (`docs/agent-protocol.md:50`) | small if the extension stays the engine; large if the SRP and crypto in `src/apple/*` move to Rust |
 | Codes | cmds 16 and 17 (`protocol.ts:534`, `:549`), or the code reader on a prompt (`docs/agent-protocol.md:78-104`) | small to medium; the reader is already a signed app |
-| Unlock | the 6-digit code from Apple's app every time the session is lost (`docs/agent-protocol.md:53`) | small once connected; a person types the code, except that Windows has an opt-in `unlock` agent op that reads and enters it (`docs/agent-protocol.md:105-111`), which is not supported on macOS |
+| Unlock | the 6-digit code from Apple's app every time the session is lost (`docs/agent-protocol.md:53`) | small once connected; a person types the code, except that Windows and macOS have an opt-in `unlock` agent op that reads and enters it (`docs/agent-protocol.md`, Unlock) |
 | Add | `MAYBE_ADD` plus Apple's own prompt (`protocol.ts:499-530`) | small; add-only |
 | Browse all, edit, delete | no list-all message; update and delete never sent | not available; not in scope |
 
