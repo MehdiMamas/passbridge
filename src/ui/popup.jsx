@@ -37,6 +37,8 @@ function PopupApp() {
   const [syncSteps, setSyncSteps] = useState([]);
   const lookupGen = useRef(0);
   const lookupTimer = useRef(0);
+  // Lock means locked: no auto-unlock until the popup is opened again
+  const lockedByUser = useRef(false);
 
   /** @param {string} [text] @param {string} [tone] */
   function showNote(text, tone) {
@@ -106,9 +108,9 @@ function PopupApp() {
       next = ch?.state || next;
     }
     await applyState(next, res.caps);
-    // on Windows, try to pair with the code reader so the person never types the code; the PIN box
+    // on Windows and macOS, try to pair with the code reader so the person never types the code; the PIN box
     // stays up meanwhile and takes over if the reader is off or cannot read it
-    if (next === "needs_pin" && res.os === "win") void tryAutoPair();
+    if (next === "needs_pin" && (res.os === "win" || res.os === "mac") && !lockedByUser.current) void tryAutoPair();
   }
 
   async function tryAutoPair() {
@@ -124,6 +126,7 @@ function PopupApp() {
       reason === "rate_limited" ? "autoPairRateLimited"
       : reason === "no_prompt" ? "autoPairNoPrompt"
       : reason === "reader_missing" ? "autoPairReaderMissing"
+      : reason === "reader_permission" ? "autoPairNeedsAccess"
       : "autoPairFailed";
     showNote(t(key), "danger");
   }
@@ -259,6 +262,7 @@ function PopupApp() {
         return res?.rows || [];
       }}
       onLock={async () => {
+        lockedByUser.current = true;
         await send({ type: "disconnect" });
         setState("connecting");
         const res = await send({ type: "getState" });

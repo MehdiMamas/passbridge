@@ -89,6 +89,7 @@
   "autoPairRateLimited": { "message": "Demasiados intentos de desbloqueo. Espera unos minutos e inténtalo de nuevo." },
   "autoPairNoPrompt": { "message": "Apple no mostró ningún código para leer. Abre Contraseñas de iCloud e inténtalo de nuevo." },
   "autoPairReaderMissing": { "message": "El lector de códigos no está configurado. Vuelve a instalar el programa auxiliar de PassBridge." },
+  "autoPairNeedsAccess": { "message": "Da acceso de Accesibilidad a PassBridge Code Reader en Ajustes del Sistema y vuelve a intentarlo." },
   "autoPairFailed": { "message": "No se pudo desbloquear automáticamente: escribe el código abajo." },
   "couldntReadCode": { "message": "No se ha podido leer el código" },
   "couldntReadCodeDetail": { "message": "No se ha podido leer el código: $1", "placeholders": { "error": { "content": "$1", "example": "timed out" } } },
