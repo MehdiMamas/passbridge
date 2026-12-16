@@ -19,6 +19,8 @@
    - fill one saved login on a sign-in page,
    - read one verification (TOTP) code. iCloud for Windows currently returns no codes to the helper, so record this step as N/A until that changes.
 
+   When the release changes the code reader or unlock, also on a Mac with the helper installed and PassBridge Code Reader granted Accessibility (re-grant after an ad-hoc build): turn on Allow agents to read verification codes, press Lock in the popup (it must stay locked), close and reopen the popup (it must unlock by itself, Apple's code window closing on its own), and run `passbridge-agent-cli.py unlock` once on a locked store (`{"ok":true,"state":"paired"}`).
+
    Record PASS or FAIL for each step in a comment on the release issue. Publish only when no step fails.
 5. The workflow leaves the release as a draft, so nobody is offered it unsigned. Publish it once the three `.sig` files are on it: `gh release edit vX.Y.Z --draft=false --latest`. `releases/latest` only shows it after that.
 

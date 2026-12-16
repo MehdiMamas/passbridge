@@ -89,6 +89,7 @@
   "autoPairRateLimited": { "message": "Çok fazla kilit açma denemesi. Birkaç dakika bekleyip tekrar deneyin." },
   "autoPairNoPrompt": { "message": "Apple okunacak bir kod göstermedi. iCloud Parolaları'nı açıp tekrar deneyin." },
   "autoPairReaderMissing": { "message": "Kod okuyucu kurulmamış. PassBridge yardımcı uygulamasını yeniden yükleyin." },
+  "autoPairNeedsAccess": { "message": "Sistem Ayarları'nda PassBridge Code Reader'a Erişilebilirlik izni verin ve yeniden deneyin." },
   "autoPairFailed": { "message": "Otomatik kilit açılamadı — kodu aşağıya yazın." },
   "couldntReadCode": { "message": "Kod okunamadı" },
   "couldntReadCodeDetail": { "message": "Kod okunamadı: $1", "placeholders": { "error": { "content": "$1", "example": "timed out" } } },

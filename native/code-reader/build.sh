@@ -25,7 +25,7 @@ cp "$DIR/Info.plist" "$APP/Contents/Info.plist"
 VERSION="$(cat "$DIR/../VERSION" 2>/dev/null || sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$DIR/../../package.json" | head -1)"
 [ -n "$VERSION" ] && /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" "$APP/Contents/Info.plist"
 cp "$WORK/$BIN" "$APP/Contents/MacOS/$BIN"
-cp "$DIR/prompt.json" "$APP/Contents/Resources/prompt.json"
+cp "$DIR/prompt.json" "$DIR/pin.json" "$APP/Contents/Resources/"
 
 if [ -n "$IDENTITY" ]; then
   codesign --force --options runtime --timestamp --identifier com.passbridge.codereader -s "$IDENTITY" "$APP"

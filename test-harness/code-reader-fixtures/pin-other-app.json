@@ -1,0 +1,38 @@
+{
+ "config": {
+  "bundleIds": [
+   "com.apple.PasswordManagerBrowserExtensionHelper"
+  ],
+  "allowButton": {},
+  "doneButton": {},
+  "codePattern": "^[\\p{Cf}\\s]*(\\d[\\p{Cf}\\s]*){6}$",
+  "timeoutMs": 2000,
+  "anyWindow": true
+ },
+ "timeline": [
+  {
+   "tick": 0,
+   "windows": [
+    {
+     "key": "w1",
+     "bundleId": "com.example.other",
+     "buttons": [
+      {
+       "identifier": "_NS:40",
+       "title": "Done"
+      }
+     ],
+     "texts": [
+      "Enable Password AutoFill for Chrome",
+      "Enter this verification code into the Chrome extension to enable Password AutoFill.",
+      "482 915"
+     ]
+    }
+   ]
+  }
+ ],
+ "expect": {
+  "result": "no_prompt",
+  "pressed": []
+ }
+}

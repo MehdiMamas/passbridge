@@ -364,18 +364,21 @@ async function pair(op, msg, deps) {
  */
 async function unlock(deps, limiter, now, done) {
   if (!(await deps.codeReaderOn?.())) return done(fail("not_allowed", { reason: "code_reader_off" }));
-  if ((await deps.platform?.()) !== "win") return done(fail("not_allowed", { reason: "win_only" }));
+  const platform = await deps.platform?.();
+  if (platform !== "win" && platform !== "mac") return done(fail("not_allowed", { reason: "mac_only" }));
   if (!deps.pairStart || !deps.pairPin) return done(fail("fill_failed"));
   if (deps.client.ready) return done({ ok: true, state: "paired" });
   if ((await pinFails()) >= PIN_FAILS_MAX) return done(fail("locked"));
   if (!limiter.take(now, "unlock", UNLOCK_RATE_MAX)) return done(fail("rate_limited"));
   try {
-    await deps.pairStart({ ifNeeded: true });
+    // always a fresh code: an earlier one may still be valid while its window was already closed, and then nothing would show to read
+    await deps.pairStart({ ifNeeded: false });
     const r = await deps.readCode?.("pin");
     if (!r?.ok) {
       const e = r?.error || "reader_failed";
       if (e === "code_reader_off") return done(fail("not_allowed", { reason: e }));
-      if (e === "mac_only") return done(fail("not_allowed", { reason: "win_only" }));
+      if (e === "mac_only") return done(fail("not_allowed", { reason: e }));
+      if (e === "reader_permission") return done(fail("needs_user", { reason: e }));
       if (["busy", "no_prompt", "reader_missing"].includes(e)) return done(fail(e));
       return done(fail("reader_failed"));
     }

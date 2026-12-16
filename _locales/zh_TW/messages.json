@@ -89,6 +89,7 @@
   "autoPairRateLimited": { "message": "解鎖嘗試次數過多。請稍候幾分鐘後再試。" },
   "autoPairNoPrompt": { "message": "Apple 未顯示可讀取的代碼。請開啟 iCloud 密碼後重試。" },
   "autoPairReaderMissing": { "message": "代碼讀取器尚未設定。請重新安裝 PassBridge 輔助程式。" },
+  "autoPairNeedsAccess": { "message": "請在「系統設定」中為 PassBridge Code Reader 開啟輔助使用權限，然後再試一次。" },
   "autoPairFailed": { "message": "無法自動解鎖——請在下方輸入代碼。" },
   "couldntReadCode": { "message": "無法讀取代碼" },
   "couldntReadCodeDetail": { "message": "無法讀取代碼：$1", "placeholders": { "error": { "content": "$1", "example": "逾時" } } },

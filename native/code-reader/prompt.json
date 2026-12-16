@@ -1,1 +1,1 @@
-{"bundleIds":["TODO-DESCRIBE"],"allowButton":{"identifier":"TODO-DESCRIBE"},"doneButton":{"identifier":"TODO-DESCRIBE"},"codePattern":"^\\d{3}\\s?\\d{3}$","timeoutMs":60000}
+{"bundleIds":["com.apple.FollowUpUI"],"allowButton":{"title":"Allow"},"doneButton":{"title":"Done"},"codePattern":"^[\\p{Cf}\\s]*(\\d[\\p{Cf}\\s]*){6}$","timeoutMs":60000}

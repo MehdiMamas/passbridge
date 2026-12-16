@@ -1,0 +1,32 @@
+{
+ "configFile": "pin",
+ "timeline": [
+  {
+   "tick": 0,
+   "windows": [
+    {
+     "key": "w1",
+     "bundleId": "com.apple.PasswordManagerBrowserExtensionHelper",
+     "buttons": [
+      {
+       "identifier": "_NS:40",
+       "title": "Done"
+      }
+     ],
+     "texts": [
+      "Enable Password AutoFill for Chrome",
+      "Enter this verification code into the Chrome extension to enable Password AutoFill.",
+      "482 915"
+     ]
+    }
+   ]
+  }
+ ],
+ "expect": {
+  "result": "ok",
+  "pressed": [
+   "w1:Done"
+  ],
+  "code": "482915"
+ }
+}

@@ -793,7 +793,7 @@ ok("agent: an empty allowlist refuses everything", !hostAllowed("github.com", []
         client: { ready: false },
         platform: async () => "win",
         codeReaderOn: async () => true,
-        pairStart: async () => { spy.start++; },
+        pairStart: async (opts: any) => { spy.start++; spy.startOpts = opts; },
         pairPin: async (pin: string) => { spy.tried.push(pin); return pin === "482915" ? { ok: true, state: "ready" } : { ok: false, error: "x" }; },
         readCode: async (kind: any) => { spy.read++; spy.kinds.push(kind); return { ok: true, code: "482915" }; },
         getTab: async () => { throw new Error("no tab needed"); },
@@ -804,7 +804,10 @@ ok("agent: an empty allowlist refuses everything", !hostAllowed("github.com", []
     let r = await un({ codeReaderOn: async () => false });
     ok("unlock: given the code-reader switch is off -> expect not_allowed with reason code_reader_off and no read started", r.reply.error === "not_allowed" && r.reply.reason === "code_reader_off" && spy.start === 0 && spy.read === 0);
     r = await un({ platform: async () => "mac" });
-    ok("unlock: given the platform is Mac -> expect not_allowed with reason win_only", r.reply.error === "not_allowed" && r.reply.reason === "win_only" && spy.start === 0 && spy.read === 0);
+    ok("unlock: given the platform is Mac -> expect the pin is read and entered, state paired", r.reply.ok === true && r.reply.state === "paired" && spy.start === 1 && spy.read === 1 && spy.kinds[0] === "pin" && spy.tried[0] === "482915");
+    ok("unlock: asks Apple for a fresh code (ifNeeded false), since a still-valid code's window may already be closed", spy.startOpts?.ifNeeded === false);
+    r = await un({ platform: async () => "linux" });
+    ok("unlock: given the platform is Linux -> expect not_allowed with reason mac_only and no read started", r.reply.error === "not_allowed" && r.reply.reason === "mac_only" && spy.start === 0 && spy.read === 0);
     r = await un({ client: { ready: true } });
     ok("unlock: given the store is already paired -> expect ok state paired and no read started", r.reply.ok === true && r.reply.state === "paired" && spy.start === 0 && spy.read === 0);
     const lim = createLimiter();
@@ -818,6 +821,8 @@ ok("agent: an empty allowlist refuses everything", !hostAllowed("github.com", []
     ok("unlock: given the pairing window never appears -> expect no_prompt and nothing entered", r.reply.error === "no_prompt" && spy.tried.length === 0);
     r = await un({ readCode: async () => ({ ok: false, error: "reader_missing" }) });
     ok("unlock: given the reader script is missing -> expect reader_missing", r.reply.error === "reader_missing" && spy.tried.length === 0);
+    r = await un({ platform: async () => "mac", readCode: async () => ({ ok: false, error: "reader_permission" }) });
+    ok("unlock: given the Mac reader has no Accessibility access -> expect needs_user with reason reader_permission and nothing entered", r.reply.error === "needs_user" && r.reply.reason === "reader_permission" && spy.tried.length === 0);
     r = await un({ readCode: async () => ({ ok: true, code: "12ab56" }) });
     ok("unlock: given the reader returns something that is not 6 digits -> expect reader_failed and nothing entered", r.reply.error === "reader_failed" && spy.tried.length === 0);
     r = await un({ readCode: async () => ({ ok: true, code: "000000" }) });

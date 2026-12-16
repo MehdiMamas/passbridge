@@ -292,7 +292,8 @@ def read_code(rid, st, kind=None):
     def reply(**kw):
         send_ext({"event": "code", "rid": rid, **kw})
 
-    if kind == "pin":
+    # Windows reads the pairing code with a script; on Mac the code reader app does it in its read-only pin mode
+    if kind == "pin" and (WINDOWS or PIN_CMD):
         if not reader_lock.acquire(timeout=2):
             return reply(ok=False, error="busy")
         try:
@@ -343,10 +344,11 @@ def read_code(rid, st, kind=None):
         fd = os.open(path + ".nonce", os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
         with os.fdopen(fd, "w") as f:
             f.write(nonce)
+        mode = ["--pin"] if kind == "pin" else []
         if READER_CMD:
-            cmd = list(json.loads(READER_CMD)) + ["--socket", path]
+            cmd = list(json.loads(READER_CMD)) + ["--socket", path] + mode
         else:
-            cmd = ["/usr/bin/open", "-g", "-j", "-n", "-a", READER_APP, "--args", "--socket", path]
+            cmd = ["/usr/bin/open", "-g", "-j", "-n", "-a", READER_APP, "--args", "--socket", path] + mode
         started = time.monotonic()
         proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         conn = None

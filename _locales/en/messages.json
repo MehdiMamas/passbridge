@@ -89,6 +89,7 @@
   "autoPairRateLimited": { "message": "Too many unlock tries. Wait a few minutes, then try again." },
   "autoPairNoPrompt": { "message": "Apple didn't show a code to read. Open iCloud Passwords, then try again." },
   "autoPairReaderMissing": { "message": "The code reader isn't set up. Reinstall the PassBridge helper." },
+  "autoPairNeedsAccess": { "message": "Give PassBridge Code Reader Accessibility access in System Settings, then try again." },
   "autoPairFailed": { "message": "Couldn't unlock automatically — type the code below." },
   "couldntReadCode": { "message": "Couldn't read the code" },
   "couldntReadCodeDetail": { "message": "Couldn't read the code: $1", "placeholders": { "error": { "content": "$1", "example": "timed out" } } },
