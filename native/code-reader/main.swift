@@ -414,7 +414,8 @@ func normalRun(socketPath: String, configName: String) -> Int32 {
     guard let config = loadConfig(configName) else { return fail("not_configured") }
     if !config.isConfigured { return fail("not_configured") }
     if !AXIsProcessTrusted() {
-        _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
+        // the popup starts pin reads on every open: no system dialog each time, the popup says what to do instead
+        if configName != "pin" { _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary) }
         return fail("reader_permission")
     }
     let screen = AXScreen(config: config)

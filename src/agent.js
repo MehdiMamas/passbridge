@@ -371,7 +371,8 @@ async function unlock(deps, limiter, now, done) {
   if ((await pinFails()) >= PIN_FAILS_MAX) return done(fail("locked"));
   if (!limiter.take(now, "unlock", UNLOCK_RATE_MAX)) return done(fail("rate_limited"));
   try {
-    await deps.pairStart({ ifNeeded: true });
+    // always a fresh code: an earlier one may still be valid while its window was already closed, and then nothing would show to read
+    await deps.pairStart({ ifNeeded: false });
     const r = await deps.readCode?.("pin");
     if (!r?.ok) {
       const e = r?.error || "reader_failed";

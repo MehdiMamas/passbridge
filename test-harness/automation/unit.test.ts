@@ -793,7 +793,7 @@ ok("agent: an empty allowlist refuses everything", !hostAllowed("github.com", []
         client: { ready: false },
         platform: async () => "win",
         codeReaderOn: async () => true,
-        pairStart: async () => { spy.start++; },
+        pairStart: async (opts: any) => { spy.start++; spy.startOpts = opts; },
         pairPin: async (pin: string) => { spy.tried.push(pin); return pin === "482915" ? { ok: true, state: "ready" } : { ok: false, error: "x" }; },
         readCode: async (kind: any) => { spy.read++; spy.kinds.push(kind); return { ok: true, code: "482915" }; },
         getTab: async () => { throw new Error("no tab needed"); },
@@ -805,6 +805,7 @@ ok("agent: an empty allowlist refuses everything", !hostAllowed("github.com", []
     ok("unlock: given the code-reader switch is off -> expect not_allowed with reason code_reader_off and no read started", r.reply.error === "not_allowed" && r.reply.reason === "code_reader_off" && spy.start === 0 && spy.read === 0);
     r = await un({ platform: async () => "mac" });
     ok("unlock: given the platform is Mac -> expect the pin is read and entered, state paired", r.reply.ok === true && r.reply.state === "paired" && spy.start === 1 && spy.read === 1 && spy.kinds[0] === "pin" && spy.tried[0] === "482915");
+    ok("unlock: asks Apple for a fresh code (ifNeeded false), since a still-valid code's window may already be closed", spy.startOpts?.ifNeeded === false);
     r = await un({ platform: async () => "linux" });
     ok("unlock: given the platform is Linux -> expect not_allowed with reason mac_only and no read started", r.reply.error === "not_allowed" && r.reply.reason === "mac_only" && spy.start === 0 && spy.read === 0);
     r = await un({ client: { ready: true } });
