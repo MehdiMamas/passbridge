@@ -1,0 +1,73 @@
+{
+ "config": {
+  "bundleIds": [
+   "com.apple.FollowUpUI"
+  ],
+  "allowButton": {
+   "title": "Allow"
+  },
+  "doneButton": {
+   "title": "Done"
+  },
+  "codePattern": "^[\\p{Cf}\\s]*(\\d[\\p{Cf}\\s]*){6}$",
+  "timeoutMs": 2000
+ },
+ "timeline": [
+  {
+   "tick": 0,
+   "windows": []
+  },
+  {
+   "tick": 2,
+   "windows": [
+    {
+     "key": "p1",
+     "bundleId": "com.apple.FollowUpUI",
+     "buttons": [
+      {
+       "identifier": "_NS:12",
+       "title": "Allow"
+      },
+      {
+       "identifier": "_NS:13",
+       "title": "Don't Allow"
+      }
+     ],
+     "texts": [
+      "Your Apple Account is being used to sign in to a new device",
+      "Your Apple Account is being used to sign in on the web near Moline, IL."
+     ]
+    }
+   ]
+  },
+  {
+   "tick": 4,
+   "windows": [
+    {
+     "key": "c1",
+     "bundleId": "com.apple.FollowUpUI",
+     "buttons": [
+      {
+       "identifier": "_NS:21",
+       "title": "Done"
+      }
+     ],
+     "texts": [
+      "Your Apple ID is being used to sign in to a new device.",
+      "Enter this verification code on the web to sign in.",
+      "\u20664\u20098\u20092\u00a0\u00a0\u00a09\u20091\u20095\u2069",
+      "Don\u2019t share it with anyone. Apple will never call or text you for this code."
+     ]
+    }
+   ]
+  }
+ ],
+ "expect": {
+  "result": "ok",
+  "pressed": [
+   "p1:Allow",
+   "c1:Done"
+  ],
+  "code": "482915"
+ }
+}

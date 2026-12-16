@@ -286,7 +286,7 @@ func selfTest(_ dir: String) -> Int32 {
 // MARK: --describe (records the prompt's Accessibility tree, digits hidden)
 
 func describe(_ filter: String?) {
-    for app in NSWorkspace.shared.runningApplications where app.activationPolicy == .regular {
+    for app in NSWorkspace.shared.runningApplications where app.activationPolicy != .prohibited { // Apple's prompt (com.apple.FollowUpUI) is an accessory app
         let bid = app.bundleIdentifier ?? ""
         if let f = filter, bid != f, app.localizedName != f { continue }
         let ax = AXUIElementCreateApplication(app.processIdentifier)
