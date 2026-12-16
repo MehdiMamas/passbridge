@@ -1,0 +1,37 @@
+{
+ "config": {
+  "bundleIds": [
+   "com.apple.PasswordManagerBrowserExtensionHelper"
+  ],
+  "allowButton": {},
+  "doneButton": {},
+  "codePattern": "^[\\p{Cf}\\s]*(\\d[\\p{Cf}\\s]*){6}$",
+  "timeoutMs": 2000,
+  "anyWindow": true
+ },
+ "timeline": [
+  {
+   "tick": 0,
+   "windows": [
+    {
+     "key": "w1",
+     "bundleId": "com.apple.PasswordManagerBrowserExtensionHelper",
+     "buttons": [
+      {
+       "identifier": "_NS:40",
+       "title": "Done"
+      }
+     ],
+     "texts": [
+      "482 915",
+      "111 222"
+     ]
+    }
+   ]
+  }
+ ],
+ "expect": {
+  "result": "reader_failed",
+  "pressed": []
+ }
+}

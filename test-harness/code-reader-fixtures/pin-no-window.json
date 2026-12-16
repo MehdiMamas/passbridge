@@ -1,0 +1,22 @@
+{
+ "config": {
+  "bundleIds": [
+   "com.apple.PasswordManagerBrowserExtensionHelper"
+  ],
+  "allowButton": {},
+  "doneButton": {},
+  "codePattern": "^[\\p{Cf}\\s]*(\\d[\\p{Cf}\\s]*){6}$",
+  "timeoutMs": 2000,
+  "anyWindow": true
+ },
+ "timeline": [
+  {
+   "tick": 0,
+   "windows": []
+  }
+ ],
+ "expect": {
+  "result": "no_prompt",
+  "pressed": []
+ }
+}

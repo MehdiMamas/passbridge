@@ -18,6 +18,8 @@ struct PromptConfig: Decodable {
     var doneButton: ButtonMatch
     var codePattern: String
     var timeoutMs: Int
+    // pin mode: the pairing window may already be up when the read starts, so every window counts
+    var anyWindow: Bool?
 
     // the recorded values replace the TODO-DESCRIBE placeholders; until then nothing is pressed
     var isConfigured: Bool {
@@ -106,7 +108,7 @@ enum Outcome: Equatable {
 // the whole read, shared by the real screen and the fixtures. tick is 200 ms
 func readCode(screen: Screen, config: PromptConfig, sleep: () -> Void, cancelled: () -> Bool) -> Outcome {
     if !config.isConfigured { return .error("not_configured") }
-    let baseline = Set(screen.windows().map { $0.key })
+    let baseline = config.anyWindow == true ? Set<String>() : Set(screen.windows().map { $0.key })
     var pressed = Set<String>()
     var ms = 0
     while ms < config.timeoutMs {
@@ -132,7 +134,7 @@ func readCode(screen: Screen, config: PromptConfig, sleep: () -> Void, cancelled
                 _ = screen.press(key, config.allowButton)
             }
         case .code(let c, let key):
-            _ = screen.press(key, config.doneButton)
+            if config.doneButton.identifier != nil || config.doneButton.title != nil { _ = screen.press(key, config.doneButton) }
             return .ok(c)
         }
         sleep()
@@ -352,8 +354,8 @@ func peerClosed(_ fd: Int32) -> Bool {
     return n == 0
 }
 
-func loadConfig() -> PromptConfig? {
-    guard let url = Bundle.main.url(forResource: "prompt", withExtension: "json"),
+func loadConfig(_ name: String) -> PromptConfig? {
+    guard let url = Bundle.main.url(forResource: name, withExtension: "json"),
           let data = try? Data(contentsOf: url) else { return nil }
     return try? JSONDecoder().decode(PromptConfig.self, from: data)
 }
@@ -388,7 +390,8 @@ func peerPid(_ fd: Int32) -> pid_t? {
     return pid
 }
 
-func normalRun(socketPath: String) -> Int32 {
+// configName: "prompt" (Apple's sign-in prompt) or "pin" (the pairing code for an unlock, read only)
+func normalRun(socketPath: String, configName: String) -> Int32 {
     // the nonce is in a file next to the socket, read once and removed
     let nonceFile = socketPath + ".nonce"
     guard let nonceData = FileManager.default.contents(atPath: nonceFile),
@@ -404,7 +407,7 @@ func normalRun(socketPath: String) -> Int32 {
         sendLine(fd, ["nonce": nonce, "ok": false, "error": e])
         return 0
     }
-    guard let config = loadConfig() else { return fail("not_configured") }
+    guard let config = loadConfig(configName) else { return fail("not_configured") }
     if !config.isConfigured { return fail("not_configured") }
     if !AXIsProcessTrusted() {
         _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
@@ -435,7 +438,7 @@ if let dir = value(after: "--self-test") {
     describe(value(after: "--describe"))
     exit(0)
 } else if let p = value(after: "--socket") {
-    exit(normalRun(socketPath: p))
+    exit(normalRun(socketPath: p, configName: args.contains("--pin") ? "pin" : "prompt"))
 } else {
     exit(2)
 }

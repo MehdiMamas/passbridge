@@ -45,7 +45,7 @@ if [ -f "$DIR/code-reader.zip" ]; then
     echo "Code reader up to date"
   fi
 elif [ -f "$DIR/code-reader/main.swift" ] && command -v swiftc >/dev/null 2>&1; then
-  SRC_SHA="$(cat "$DIR/code-reader/main.swift" "$DIR/code-reader/prompt.json" "$DIR/code-reader/Info.plist" | shasum -a 256 | cut -d' ' -f1)"
+  SRC_SHA="$(cat "$DIR/code-reader/main.swift" "$DIR/code-reader/prompt.json" "$DIR/code-reader/pin.json" "$DIR/code-reader/Info.plist" | shasum -a 256 | cut -d' ' -f1)"
   if [ "$SRC_SHA" != "$(cat "$APPDIR/code-reader.src-sha" 2>/dev/null)" ] || [ ! -d "$READER" ]; then
     sh "$DIR/code-reader/build.sh" "$APPDIR"
     echo "$SRC_SHA" > "$APPDIR/code-reader.src-sha"

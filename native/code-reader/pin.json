@@ -1,0 +1,1 @@
+{"bundleIds":["com.apple.PasswordManagerBrowserExtensionHelper"],"allowButton":{},"doneButton":{},"codePattern":"^[\\p{Cf}\\s]*(\\d[\\p{Cf}\\s]*){6}$","timeoutMs":20000,"anyWindow":true}
