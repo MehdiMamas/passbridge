@@ -215,7 +215,9 @@ struct Expect: Decodable {
 }
 
 struct Fixture: Decodable {
-    var config: PromptConfig
+    var config: PromptConfig?
+    // the name of a config shipped in the bundle ("prompt", "pin"): the fixture then tests the real file
+    var configFile: String?
     var timeline: [TimelineEntry]
     var expect: Expect
 }
@@ -264,13 +266,15 @@ func selfTest(_ dir: String) -> Int32 {
     for n in names {
         let name = String(n.dropLast(5))
         guard let data = FileManager.default.contents(atPath: dir + "/" + n),
-              let fx = try? JSONDecoder().decode(Fixture.self, from: data) else {
+              let fx = try? JSONDecoder().decode(Fixture.self, from: data),
+              var config = fx.configFile.map({ loadConfig($0) }) ?? fx.config else {
             print("FAIL \(name)")
             failed = true
             continue
         }
+        if fx.configFile != nil { config.timeoutMs = 2000 }
         let screen = FixtureScreen(timeline: fx.timeline)
-        let out = readCode(screen: screen, config: fx.config, sleep: { screen.tick += 1 }, cancelled: { false })
+        let out = readCode(screen: screen, config: config, sleep: { screen.tick += 1 }, cancelled: { false })
         var result = ""
         var code: String? = nil
         switch out {

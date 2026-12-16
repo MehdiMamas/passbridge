@@ -1,14 +1,5 @@
 {
- "config": {
-  "bundleIds": [
-   "com.apple.PasswordManagerBrowserExtensionHelper"
-  ],
-  "allowButton": {},
-  "doneButton": {},
-  "codePattern": "^[\\p{Cf}\\s]*(\\d[\\p{Cf}\\s]*){6}$",
-  "timeoutMs": 2000,
-  "anyWindow": true
- },
+ "configFile": "pin",
  "timeline": [
   {
    "tick": 0,
@@ -33,7 +24,9 @@
  ],
  "expect": {
   "result": "ok",
-  "pressed": [],
+  "pressed": [
+   "w1:Done"
+  ],
   "code": "482915"
  }
 }

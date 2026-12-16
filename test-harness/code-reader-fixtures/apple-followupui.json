@@ -1,17 +1,5 @@
 {
- "config": {
-  "bundleIds": [
-   "com.apple.FollowUpUI"
-  ],
-  "allowButton": {
-   "title": "Allow"
-  },
-  "doneButton": {
-   "title": "Done"
-  },
-  "codePattern": "^[\\p{Cf}\\s]*(\\d[\\p{Cf}\\s]*){6}$",
-  "timeoutMs": 2000
- },
+ "configFile": "prompt",
  "timeline": [
   {
    "tick": 0,
