@@ -769,11 +769,13 @@ ok("agent: an empty allowlist refuses everything", !hostAllowed("github.com", []
     const wrong = await run({ op: "pair_pin", pin: "000000" }, pd());
     ok("agent: a wrong pin is wrong_pin", wrong.reply.ok === false && wrong.reply.error === "wrong_pin");
     for (let i = 0; i < 4; i++) await run({ op: "pair_pin", pin: "000000" }, pd());
-    const lockedOut = await run({ op: "pair_pin", pin: good }, pd());
+    const lockedOut = await run({ op: "pair_pin", pin: good }, pd(), createLimiter(), 1000);
     ok("agent: after 5 wrong pins even the right one is locked", lockedOut.reply.error === "locked" && !tried.includes(good));
-    await run({ op: "pair_start" }, pd());
-    const okPin = await run({ op: "pair_pin", pin: good }, pd());
-    ok("agent: pair_start unlocks and the right pin pairs", okPin.reply.ok === true && okPin.reply.state === "paired");
+    const earlyReset = await run({ op: "pair_start" }, pd(), createLimiter(), 1000);
+    ok("agent: pair_start during lockout stays locked", earlyReset.reply.error === "locked");
+    await run({ op: "pair_start" }, pd(), createLimiter(), Date.now() + 11 * 60 * 1000);
+    const okPin = await run({ op: "pair_pin", pin: good }, pd(), createLimiter(), Date.now() + 11 * 60 * 1000);
+    ok("agent: pair_start after cooldown unlocks and the right pin pairs", okPin.reply.ok === true && okPin.reply.state === "paired");
     ok("agent: the pair reply has only ok and state", Object.keys(okPin.reply).sort().join() === "ok,state");
     const entry = logEntry({ op: "pair_pin", pin: "123456" }, okPin, okPin.reply);
     ok("agent: the log entry for pair_pin has no pin", !JSON.stringify(entry).includes("123456") && entry.op === "pair_pin");
