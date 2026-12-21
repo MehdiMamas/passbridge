@@ -22,24 +22,30 @@ if WINDOWS:
 else:
     _default = "~/Library/Application Support/PassBridge"
 APPDIR = os.path.expanduser(os.environ.get("PASSBRIDGE_APPDIR", _default))
+_TEST_ENV = (
+    bool(os.environ.get("PASSBRIDGE_APPDIR"))
+    and os.path.realpath(APPDIR) != os.path.realpath(os.path.expanduser(_default))
+)
 SOCK = os.path.join(APPDIR, "agent.sock")
 KEYFILE = os.path.join(APPDIR, "agent.key")
 LOCKFILE = os.path.join(APPDIR, "agent.lock")
 PIPE = r"\\.\pipe\passbridge-agent-" + getpass.getuser()
 TIMEOUT = 90
+MAX_MSG_BYTES = 16 * 1024 * 1024
 # the code reader: a signed app that presses Allow on Apple's prompt and sends the code back over a one-shot socket
 READER_APP = os.path.join(APPDIR, "PassBridge Code Reader.app")
-READER_CMD = os.environ.get("PASSBRIDGE_CODE_READER")  # a JSON argv list, tests only
+# test-only overrides: ignored when running against the default production APPDIR
+READER_CMD = os.environ.get("PASSBRIDGE_CODE_READER") if _TEST_ENV else None  # a JSON argv list, tests only
 # Windows reads the code from the child's stdout pipe; tests set this to use that transport with PASSBRIDGE_CODE_READER on any OS
-READER_STDOUT = bool(os.environ.get("PASSBRIDGE_READER_STDOUT"))
+READER_STDOUT = bool(os.environ.get("PASSBRIDGE_READER_STDOUT")) if _TEST_ENV else False
 READER_PS1 = os.path.join(APPDIR, "code-reader.ps1")
 READER_JSON = os.path.join(APPDIR, "code-reader.json")
 READER_CONNECT_S = 10
-READER_TOTAL_S = float(os.environ.get("PASSBRIDGE_READER_TOTAL_S") or 70)  # the env var is for tests
+READER_TOTAL_S = float(os.environ.get("PASSBRIDGE_READER_TOTAL_S") or 70) if _TEST_ENV else 70.0  # the env var is for tests
 # unlock: the pairing code iCloud for Windows shows, read from its window by a script that prints 6 digits and exits 0 (exit 1: no window yet)
 PIN_PS1 = os.path.join(APPDIR, "read-pair-code.ps1")
-PIN_CMD = os.environ.get("PASSBRIDGE_PIN_READER")  # a JSON argv list, tests only
-PIN_TOTAL_S = float(os.environ.get("PASSBRIDGE_PIN_TOTAL_S") or 20)  # the env var is for tests
+PIN_CMD = os.environ.get("PASSBRIDGE_PIN_READER") if _TEST_ENV else None  # a JSON argv list, tests only
+PIN_TOTAL_S = float(os.environ.get("PASSBRIDGE_PIN_TOTAL_S") or 20) if _TEST_ENV else 20.0  # the env var is for tests
 CODE_RE = re.compile(r"^\d{6}$")
 READER_ERRORS = ("no_prompt", "several_prompts", "reader_permission", "not_configured", "reader_failed")
 
@@ -64,6 +70,8 @@ def read_ext():
     if len(raw) < 4:
         return None
     (n,) = struct.unpack("<I", raw)
+    if n == 0 or n > MAX_MSG_BYTES:
+        return None
     data = sys.stdin.buffer.read(n)
     if len(data) < n:
         return None

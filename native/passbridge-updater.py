@@ -59,6 +59,9 @@ BROWSER_DIRS_WIN = [
 ]
 UNPACKED = 4  # extensions.settings[id].location for "load unpacked"
 MAX_ZIP = 64 * 1024 * 1024
+MAX_MSG_BYTES = 96 * 1024 * 1024
+MAX_UNCOMPRESSED = 256 * 1024 * 1024
+MAX_ENTRIES = 5000
 
 
 class UpdateError(Exception):
@@ -184,6 +187,9 @@ def safe_extract(zip_bytes, dest):
     root = os.path.realpath(dest)
     with zf:
         infos = zf.infolist()
+        if len(infos) > MAX_ENTRIES:
+            raise UpdateError("The update has too many files.")
+        declared_total = 0
         for info in infos:
             name = info.filename
             parts = name.replace("\\", "/").split("/")
@@ -194,6 +200,10 @@ def safe_extract(zip_bytes, dest):
                 raise UpdateError("The update contains a link.")
             if os.path.commonpath([root, os.path.realpath(os.path.join(root, name))]) != root:
                 raise UpdateError("The update has an unsafe path.")
+            declared_total += info.file_size
+            if declared_total > MAX_UNCOMPRESSED:
+                raise UpdateError("The update is too large when extracted.")
+        written_total = 0
         for info in infos:
             target = os.path.join(root, info.filename)
             if info.is_dir():
@@ -201,7 +211,14 @@ def safe_extract(zip_bytes, dest):
                 continue
             os.makedirs(os.path.dirname(target), exist_ok=True)
             with zf.open(info) as src, open(target, "wb") as out:
-                shutil.copyfileobj(src, out)
+                while True:
+                    chunk = src.read(65536)
+                    if not chunk:
+                        break
+                    written_total += len(chunk)
+                    if written_total > MAX_UNCOMPRESSED:
+                        raise UpdateError("The update is too large when extracted.")
+                    out.write(chunk)
             if (info.external_attr >> 16) & 0o111:
                 os.chmod(target, 0o755)
 
@@ -415,6 +432,9 @@ def main():
     if len(raw) < 4:
         sys.exit(0)
     (n,) = struct.unpack("<I", raw)
+    if n == 0 or n > MAX_MSG_BYTES:
+        send({"ok": False, "error": "The request is too large."})
+        sys.exit(0)
     try:
         msg = json.loads(sys.stdin.buffer.read(n))
     except ValueError:
