@@ -696,9 +696,14 @@ function removeSuggestion() {
 function placeIconAt(/** @type {HTMLElement} */ host, /** @type {HTMLInputElement} */ field) {
   const r = field.getBoundingClientRect();
   const size = Math.min(20, Math.max(14, r.height - 8));
+  const vw = document.documentElement.clientWidth || window.innerWidth || 0;
+  // Sit just outside the input's right edge so a native show/hide password toggle stays uncovered,
+  // while clamping to the viewport on narrow or full-width inputs.
+  const desiredLeft = r.right + 4;
+  const left = vw ? Math.min(Math.max(0, vw - size - 2), desiredLeft) : desiredLeft;
   host.style.width = `${size}px`;
   host.style.height = `${size}px`;
-  host.style.left = `${r.right - size - 6}px`;
+  host.style.left = `${left}px`;
   host.style.top = `${r.top + (r.height - size) / 2}px`;
 }
 
