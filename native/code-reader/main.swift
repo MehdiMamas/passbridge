@@ -246,7 +246,10 @@ func callerSelfTest() -> Bool {
     let sock = app + "/reader-ab12.sock"
     let cases: [(String, Bool, Bool)] = [
         ("caller relay", callerIsRelay(socketPath: sock, peerArgs: relay, appDir: app), true),
+        ("caller relay with python -I", callerIsRelay(socketPath: sock, peerArgs: ["/usr/bin/python3", "-I", app + "/passbridge-agent.py"], appDir: app), true),
         ("caller foreign script", callerIsRelay(socketPath: sock, peerArgs: ["/usr/bin/python3", "/tmp/evil.py"], appDir: app), false),
+        ("caller spoofed trailing arg", callerIsRelay(socketPath: sock, peerArgs: ["/usr/bin/python3", "/tmp/evil.py", app + "/passbridge-agent.py"], appDir: app), false),
+        ("caller non-python exec", callerIsRelay(socketPath: sock, peerArgs: ["/tmp/evil", app + "/passbridge-agent.py"], appDir: app), false),
         ("caller foreign socket path", callerIsRelay(socketPath: "/tmp/reader-ab12.sock", peerArgs: relay, appDir: app), false),
         ("caller socket name", callerIsRelay(socketPath: app + "/other.sock", peerArgs: relay, appDir: app), false),
         ("caller unreadable peer", callerIsRelay(socketPath: sock, peerArgs: nil, appDir: app), false),
@@ -365,17 +368,28 @@ func loadConfig(_ name: String) -> PromptConfig? {
 }
 
 // who may be on the other end: the socket is one the relay made in the app folder, and the process listening on it
-// is the PassBridge relay script installed there. A pure function, so the self-test can try foreign callers.
+// is a Python interpreter running the PassBridge relay script installed there as its script argument (never a trailing arg).
+// A pure function, so the self-test can try foreign callers.
+private let pythonFlags: Set<String> = ["-I", "-u", "-B", "-E", "-s", "-S", "-O", "-OO"]
+
 func callerIsRelay(socketPath: String, peerArgs: [String]?, appDir: String) -> Bool {
-    guard let args = peerArgs else { return false }
+    guard let args = peerArgs, args.count >= 2 else { return false }
     let sock = URL(fileURLWithPath: socketPath).standardizedFileURL
     let dir = URL(fileURLWithPath: appDir).standardizedFileURL
     let name = sock.lastPathComponent
     guard sock.deletingLastPathComponent().path == dir.path, name.hasPrefix("reader-"), name.hasSuffix(".sock") else { return false }
-    return args.dropFirst().contains(dir.path + "/passbridge-agent.py")
+    let execName = URL(fileURLWithPath: args[0]).lastPathComponent.lowercased()
+    guard execName.range(of: "^python(\\d+(\\.\\d+)*)?$", options: .regularExpression) != nil else { return false }
+    let wantScript = dir.path + "/passbridge-agent.py"
+    var idx = 1
+    while idx < args.count && pythonFlags.contains(args[idx]) {
+        idx += 1
+    }
+    guard idx < args.count else { return false }
+    return URL(fileURLWithPath: args[idx]).standardizedFileURL.path == wantScript
 }
 
-// the arguments of a process (the executable path is skipped), from the kernel
+// returns [exec_path, argv[1], ...] from the kernel, dropping the redundant argv[0]
 func processArgs(_ pid: pid_t) -> [String]? {
     var mib: [Int32] = [CTL_KERN, KERN_PROCARGS2, pid]
     var size = 0
@@ -383,8 +397,10 @@ func processArgs(_ pid: pid_t) -> [String]? {
     var buf = [UInt8](repeating: 0, count: size)
     if sysctl(&mib, 3, &buf, &size, nil, 0) != 0 { return nil }
     let argc = Int(buf[0]) | Int(buf[1]) << 8 | Int(buf[2]) << 16 | Int(buf[3]) << 24
-    let parts = buf[4..<size].split(separator: 0, omittingEmptySubsequences: true)
-    return parts.prefix(argc + 1).map { String(decoding: $0, as: UTF8.self) }
+    guard argc >= 1 else { return nil }
+    let parts = buf[4..<size].split(separator: 0, omittingEmptySubsequences: true).prefix(argc + 1).map { String(decoding: $0, as: UTF8.self) }
+    guard parts.count >= 2 else { return nil }
+    return [parts[0]] + parts.dropFirst(2)
 }
 
 func peerPid(_ fd: Int32) -> pid_t? {
