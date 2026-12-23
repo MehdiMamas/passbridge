@@ -351,9 +351,17 @@ async function readPasswordForFrame(tabId, frameUrl, username) {
       step.envelope === host ? undefined : step.envelope,
     );
     if (cred?.password) break;
+    // the entry exists but has no password stored: it is a username-only record.
+    // keep it so the caller fills the username, and stop here instead of asking
+    // the helper again (apple would prompt Touch ID for every retry, for nothing)
+    if (cred) {
+      if (!cred.username) cred = null;
+      break;
+    }
     cred = null;
   }
   if (!cred) console.info("[PassBridge] passwordRead", { status: "no credential", host, tried });
+  else if (!cred.password) console.info("[PassBridge] passwordRead", { status: "username-only", host, tried });
   else if (tried.length > 1) console.info("[PassBridge] passwordRead", { status: "ok", host, tried });
   return { cred, tried };
 }
