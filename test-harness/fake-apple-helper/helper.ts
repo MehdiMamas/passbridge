@@ -222,7 +222,7 @@ export class FakeHelper {
 
     if (msg.cmd === Cmd.GET_PASSWORD) {
       const rows = this.vault.logins.filter((l) => l.username === q.USR && l.sites.some((s) => hostMatches(s, q.URL)));
-      return answer(msg.cmd, rows.length ? { STATUS: Status.Success, Entries: rows.map((l) => { const { customTitle, ...e } = entry(l); return e; }) } : { STATUS: Status.NoResults });
+      return answer(msg.cmd, rows.length ? { STATUS: Status.Success, Entries: rows.map((l) => { const { customTitle, PWD, ...e } = entry(l); return PWD ? { ...e, PWD } : e; }) } : { STATUS: Status.NoResults });
     }
 
     // codes: for the frames asked about, the rows whose domain is one of those hosts (or has none, like a text message)

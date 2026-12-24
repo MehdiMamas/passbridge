@@ -61,6 +61,21 @@ await main(async () => {
     if (!bar2) continue;
     await press(page);
     ok(t("the helper updated the login"), helper.saved.length === 2 && helper.saved[1].updated && helper.saved[1].password === "n3w-Pass-2", JSON.stringify(helper.saved));
+
+    // a login whose record has no password fills the username only, and asks the helper once,
+    // instead of re-reading the record for every search step (apple would prompt Touch ID each time)
+    helper.vault.logins.push({ username: "nopwd@pb-e2e.invalid", password: "", sites: ["127.0.0.1", "localhost"] });
+    await page.goto(url, { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(400);
+    await page.focus("input[name=username]");
+    await page.waitForTimeout(600);
+    const promptsBefore = helper.authPrompts;
+    await clickMenu(page, "nopwd@pb-e2e.invalid");
+    await page.waitForTimeout(1200);
+    ok(t("a login without a password fills its username"), (await page.inputValue("input[name=username]")) === "nopwd@pb-e2e.invalid", await page.inputValue("input[name=username]"));
+    ok(t("a login without a password leaves the password field empty"), (await page.inputValue("input[name=password]")) === "", await page.inputValue("input[name=password]"));
+    ok(t("a login without a password is read exactly once"), helper.authPrompts === promptsBefore + 1, `${promptsBefore} -> ${helper.authPrompts}`);
+
     await page.close();
   }
 });
