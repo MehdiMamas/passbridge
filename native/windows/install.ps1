@@ -35,6 +35,15 @@ function Set-Default([string]$KeyPath, [string]$Value) {
   Set-Item -LiteralPath $KeyPath -Value $Value
 }
 
+function Protect-PassBridgeDir([string]$DirPath) {
+  # Restrict helper scripts and agent.key to the current user, SYSTEM, and Administrators.
+  $userSid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+  icacls.exe $DirPath /inheritance:r /grant:r "*${userSid}:(OI)(CI)F" "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F" | Out-Null
+  if ($LASTEXITCODE -ne 0) {
+    Write-Warning "Failed to tighten ACLs on $DirPath (icacls exit code $LASTEXITCODE)"
+  }
+}
+
 $candidates = @(
   "HKLM:\Software\Google\Chrome\NativeMessagingHosts\$AppleHost",
   "HKLM:\Software\WOW6432Node\Google\Chrome\NativeMessagingHosts\$AppleHost",
@@ -106,6 +115,7 @@ if (-not $py) {
 }
 
 New-Item -ItemType Directory -Force -Path $Dest | Out-Null
+Protect-PassBridgeDir $Dest
 Copy-Item -Force (Join-Path $Here "passbridge-policy.py") (Join-Path $Dest "passbridge-policy.py")
 # the release zip has the updater beside this script; a repo checkout keeps it one folder up
 $updaterSrc = Join-Path $Here "passbridge-updater.py"
