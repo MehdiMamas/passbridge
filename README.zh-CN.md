@@ -4,6 +4,17 @@
 
 <h1 align="center">PassBridge</h1>
 
+> [!IMPORTANT]
+> **PassBridge 已停止开发。** 我已改用 [@fanckush](https://github.com/fanckush) 的 [Better Passwords](https://github.com/fanckush/better-passwords-extension)，现在也在那边参与贡献。这里不会再添加新功能。
+>
+> **如果你正在使用 PassBridge：** 目前它仍可使用，但如果 Apple 或 Chrome 有所更改，我不打算再修复。建议改用 Better Passwords。你的密码保存在 iCloud 密码中，无需迁移。确认新扩展可用后，再关闭 PassBridge。
+>
+> **如果你开启了 “Use passkeys on this PC”（Windows）：** 这些通行密钥只能通过 PassBridge 使用。移除之前，请先在每个相关网站上添加其他登录方式。在此之前，请勿删除“密码”App 中的 `passkeys.passbridge.invalid` 条目。
+>
+> **如果你需要代码：** 随意取用，无需询问。代码采用 [GPL-3.0](LICENSE) 许可证，来自其他项目的部分列在 [NOTICE](NOTICE) 中。
+>
+> 感谢每一位使用、反馈问题和提交修复的人。
+
 <p align="center">
   在 Chrome 中用 iCloud 密码自动填充，体验与 Bitwarden 一致。
   支持 macOS 和 Windows。与 Apple 或 Bitwarden 无关。
