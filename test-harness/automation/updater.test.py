@@ -102,6 +102,25 @@ d = install_dir("notzip")
 r = up.handle(req(b"not a zip", "2.0.0"), support=TMP, chooser=lambda: str(d))
 ok("install: a non-zip is refused", not r["ok"] and (d / "old.txt").exists(), r)
 
+# zip-bomb limits: too many entries and oversized extracted content
+old_max_entries = up.MAX_ENTRIES
+up.MAX_ENTRIES = 1
+try:
+    d = install_dir("too-many-entries")
+    r = run(d, good, "2.0.0")
+    ok("install: a zip with too many entries is refused", not r["ok"] and "too many" in r["error"] and (d / "old.txt").exists(), r)
+finally:
+    up.MAX_ENTRIES = old_max_entries
+
+old_max_uncompressed = up.MAX_UNCOMPRESSED
+up.MAX_UNCOMPRESSED = 10
+try:
+    d = install_dir("too-large-extracted")
+    r = run(d, good, "2.0.0")
+    ok("install: a zip exceeding extracted size limit is refused", not r["ok"] and "too large" in r["error"] and (d / "old.txt").exists(), r)
+finally:
+    up.MAX_UNCOMPRESSED = old_max_uncompressed
+
 # rollback when the final rename fails
 d = install_dir("rollback")
 real_rename = os.rename
