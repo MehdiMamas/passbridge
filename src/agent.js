@@ -39,7 +39,9 @@ const HOST = "com.passbridge.agent";
 const LOG_KEY = "agentLog";
 const LOG_MAX = 200;
 const PIN_FAILS_KEY = "agentPinFails";
+const PIN_LOCK_UNTIL_KEY = "agentPinLockUntil";
 export const PIN_FAILS_MAX = 5;
+export const PIN_LOCKOUT_MS = 10 * 60 * 1000;
 export const RATE_MAX = 10;
 export const RATE_WINDOW_MS = 10 * 60 * 1000;
 export const CODE_RATE_MAX = 3;
@@ -308,21 +310,38 @@ async function missInfo(host, tab, all, kept, deps, settings, everySite, now) {
 const fail = (error, extra) => ({ ok: false, error, ...extra });
 
 // wrong codes in a row, kept in session storage so a worker restart does not reset the lockout
-async function pinFails() {
+async function pinState() {
   try {
     const o = await chrome.storage.session.get(PIN_FAILS_KEY);
-    return Number(o[PIN_FAILS_KEY]) || 0;
+    const l = await chrome.storage.session.get(PIN_LOCK_UNTIL_KEY);
+    return { fails: Number(o[PIN_FAILS_KEY]) || 0, lockUntil: Number(l[PIN_LOCK_UNTIL_KEY]) || 0 };
   } catch {
-    return 0;
+    return { fails: 0, lockUntil: 0 };
   }
 }
 /**
  * @param {number} n
+ * @param {number} [lockUntil]
  */
-async function setPinFails(n) {
+async function setPinFails(n, lockUntil = 0) {
   try {
-    await chrome.storage.session.set({ [PIN_FAILS_KEY]: n });
+    await chrome.storage.session.set({ [PIN_FAILS_KEY]: n, [PIN_LOCK_UNTIL_KEY]: lockUntil });
   } catch {}
+}
+/**
+ * @param {number} now
+ */
+async function isPinLocked(now) {
+  const { fails, lockUntil } = await pinState();
+  return fails >= PIN_FAILS_MAX && (lockUntil === 0 || now < lockUntil);
+}
+/**
+ * @param {number} now
+ */
+async function recordPinFail(now) {
+  const { fails } = await pinState();
+  const next = fails + 1;
+  await setPinFails(next, next >= PIN_FAILS_MAX ? now + PIN_LOCKOUT_MS : 0);
 }
 
 // pairing from another device: no tab, no host. the pin is never logged or echoed
@@ -330,24 +349,26 @@ async function setPinFails(n) {
  * @param {string} op
  * @param {any} msg
  * @param {AgentDeps} deps
+ * @param {number} now
  */
-async function pair(op, msg, deps) {
+async function pair(op, msg, deps, now) {
   if (!deps.pairStart || !deps.pairPin) return fail("fill_failed");
   try {
     if (op === "pair_start") {
       if (deps.client.ready) return { ok: true, state: "paired" };
-      await setPinFails(0);
+      if (await isPinLocked(now)) return fail("locked");
+      await setPinFails(0, 0);
       await deps.pairStart({ ifNeeded: true });
       return { ok: true, state: "needs_pin" };
     }
     if (typeof msg.pin !== "string" || !/^\d{6}$/.test(msg.pin)) return fail("bad_pin");
-    if ((await pinFails()) >= PIN_FAILS_MAX) return fail("locked");
+    if (await isPinLocked(now)) return fail("locked");
     const r = await deps.pairPin(msg.pin);
     if (r?.ok) {
-      await setPinFails(0);
+      await setPinFails(0, 0);
       return { ok: true, state: "paired" };
     }
-    await setPinFails((await pinFails()) + 1);
+    await recordPinFail(now);
     return fail("wrong_pin");
   } catch {
     return fail("fill_failed");
@@ -368,7 +389,7 @@ async function unlock(deps, limiter, now, done) {
   if (platform !== "win" && platform !== "mac") return done(fail("not_allowed", { reason: "mac_only" }));
   if (!deps.pairStart || !deps.pairPin) return done(fail("fill_failed"));
   if (deps.client.ready) return done({ ok: true, state: "paired" });
-  if ((await pinFails()) >= PIN_FAILS_MAX) return done(fail("locked"));
+  if (await isPinLocked(now)) return done(fail("locked"));
   if (!limiter.take(now, "unlock", UNLOCK_RATE_MAX)) return done(fail("rate_limited"));
   try {
     // always a fresh code: an earlier one may still be valid while its window was already closed, and then nothing would show to read
@@ -386,10 +407,10 @@ async function unlock(deps, limiter, now, done) {
     if (!(await deps.codeReaderOn?.())) return done(fail("not_allowed", { reason: "code_reader_off" }));
     const p = await deps.pairPin(r.code);
     if (p?.ok) {
-      await setPinFails(0);
+      await setPinFails(0, 0);
       return done({ ok: true, state: "paired" });
     }
-    await setPinFails((await pinFails()) + 1);
+    await recordPinFail(now);
     return done(fail("wrong_pin"));
   } catch {
     return done(fail("reader_failed"));
@@ -553,7 +574,7 @@ export async function handleAgentRequest(msg, deps, limiter, now = Date.now()) {
   if (!settings.agentSignIn) return done(fail("not_enabled"));
   if (op === "pair_start" || op === "pair_pin") {
     if (!limiter.take(now)) return done(fail("rate_limited"));
-    return done(await pair(op, msg, deps));
+    return done(await pair(op, msg, deps, now));
   }
   if (op === "unlock") return unlock(deps, limiter, now, done);
   if (op === "verify_code") return verifyCode(msg, deps, limiter, now, settings, base, done);
