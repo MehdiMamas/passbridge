@@ -4,6 +4,17 @@
 
 <h1 align="center">PassBridge</h1>
 
+> [!IMPORTANT]
+> **PassBridge is retired.** I've moved to [Better Passwords](https://github.com/fanckush/better-passwords-extension) by [@fanckush](https://github.com/fanckush), and that's where I help out now. I won't be adding features here.
+>
+> **If you use PassBridge:** it keeps working for now, but if Apple or Chrome changes something, I don't plan to fix it. I recommend switching to Better Passwords. Your passwords stay in iCloud Passwords, so there's nothing to move. Turn PassBridge off once the new one works.
+>
+> **If you turned on "Use passkeys on this PC" (Windows):** those passkeys work only through PassBridge. Before you remove it, add another way to sign in on each of those sites. Until then, don't delete the `passkeys.passbridge.invalid` entries in your Passwords app.
+>
+> **If you want the code:** take whatever you like, no need to ask. It's under [GPL-3.0](LICENSE), and the parts from other projects are listed in [NOTICE](NOTICE).
+>
+> Thank you to everyone who used it, reported problems and sent fixes.
+
 <p align="center">
   iCloud Passwords in Chrome, with the autofill behavior of the Bitwarden extension.
   macOS and Windows. Not affiliated with Apple or Bitwarden.
